@@ -1,0 +1,16 @@
+{
+  "autoload": {
+    "psr-4": {
+      "config\\": "src/config/",
+      "App\\Models\\": "src/models/",
+      "App\\Services\\": "src/services/"
+    }
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9"
+  },
+  "require": {
+    "vlucas/phpdotenv": "^5.6",
+    "ramsey/uuid": "^4.7"
+  }
+}

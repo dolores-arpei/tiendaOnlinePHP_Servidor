@@ -1,0 +1,58 @@
+
+
+services:
+  php-app:
+    build: .
+    container_name: php_app
+    ports:
+      - "${APP_PORT:-8080}:80"
+    env_file: .env
+    volumes:
+      - .:/var/www/html   # monta toda la raíz del proyecto
+    depends_on:
+      - postgres-db
+    environment:
+      # estas variables las usa la clase Config o el .env
+      DATABASE_HOST: postgres-db
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_NAME: ${POSTGRES_DB}
+      # esto está en el Dockerfile pero se deja por claridad
+      APACHE_DOCUMENT_ROOT: /var/www/html/src
+    networks:
+      - tienda-network
+
+  postgres-db: #nombre del servicio. nombre que se usa como host dentro de la red de Docker. nombre que se muestra al hacer "docker ps"
+    image: postgres:12-alpine
+    container_name: postgres_db #nombre que le damos nosotros
+    restart: always
+    env_file: .env
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB} # tienda
+      POSTGRES_USER: ${POSTGRES_USER} # admin 
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} # admin
+    networks:
+      - tienda-network
+
+  adminer:
+    image: adminer
+    container_name: adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - postgres-db
+    networks:
+      - tienda-network
+
+volumes:
+  db_data:
+  uploads:
+
+networks:
+  tienda-network:
+    driver: bridge
